@@ -240,7 +240,9 @@ func main() {
 	}
 	// 当前最新 commit 上已有 tag，说明该提交已发布过，无需生成新版本；
 	// --refresh 刷新重建模式除外：版本/tag 不变，仅重写 CHANGELOG.md
-	if tagInfos, ok := tagsByCommit[newestCommitId]; ok && !*refreshFlag {
+	// --allow-dirty 也除外：工作区里的改动（已暂存的改动会进入本次 release 提交）
+	// 尚未发布，此时若直接退出，版本号将永远停在上一个 tag，无法递增。
+	if tagInfos, ok := tagsByCommit[newestCommitId]; ok && !*refreshFlag && !*allowDirtyFlag {
 		names := make([]string, 0, len(tagInfos))
 		for _, tagInfo := range tagInfos {
 			names = append(names, tagInfo.Name)
@@ -305,6 +307,12 @@ func main() {
 	if !*refreshFlag {
 		newVersion = incrVersion(latest, verKind)
 		tag = tagName(newVersion)
+		// 目标 tag 已存在于仓库（例如其他分支、或已被 reset 掉的历史提交上打过同名 tag）时，
+		// 继续执行只会在创建 release 提交后打 tag 失败，版本号永久卡住无法递增。
+		// 这里提前拦截，避免留下半成品 release 提交。
+		if _, tagErr := r.Tag(tag); tagErr == nil {
+			fatal(fmt.Errorf("tag %s already exists in this repository; version cannot increment, please check tags on other branches first", tag))
+		}
 		now := time.Now()
 		version := TagCommits{
 			Tag:      tag,
@@ -413,11 +421,10 @@ func main() {
 			Message: tagMessage,
 		})
 		if err != nil {
-			fmt.Printf("%+v\n", err)
-		} else {
-			fmt.Printf("new tag, %s\n", tagMessage)
-			fmt.Println("Auto ChangeLog, OK.")
+			fatal(fmt.Errorf("create tag %s: %w", tag, err))
 		}
+		fmt.Printf("new tag, %s\n", tagMessage)
+		fmt.Println("Auto ChangeLog, OK.")
 		return
 	}
 	fmt.Println("刷新完成：CHANGELOG.md 已重写（版本/tag 未变更，未创建提交），请检查修订结果后自行提交。")
