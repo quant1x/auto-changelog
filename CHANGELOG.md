@@ -3,6 +3,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-11-21
+### Changed
+- 修复 --allow-dirty 时 tag 不递增的问题
+  - 最新提交已打 tag 的提前退出判断补充 --allow-dirty 例外：
+    该参数下工作区的改动（已暂存的改动会进入 release 提交）尚未发布，
+    直接退出会让版本号永远停在上一个 tag。
+  - 生成 release 提交之前先检查目标 tag 名是否已存在于仓库
+    （其他分支或已被 reset 的提交上可能有同名 tag），
+    命中则直接报错，避免建出 release 提交却打不上 tag、版本号卡死。
+  - CreateTag 失败改为非零退出，不再以成功状态返回。
+- release version 1.5.3
+
 ## [1.5.2] - 2026-10-19
 ### Changed
 - feat: 新增支持zig自动更新版本号
@@ -579,7 +591,8 @@ All notable changes to this project will be documented in this file.
 - add README
 
 
-[Unreleased]: https://gitee.com/quant1x/auto-changelog/compare/v1.5.2...HEAD
+[Unreleased]: https://gitee.com/quant1x/auto-changelog/compare/v1.5.3...HEAD
+[1.5.3]: https://gitee.com/quant1x/auto-changelog/compare/v1.5.2...v1.5.3
 [1.5.2]: https://gitee.com/quant1x/auto-changelog/compare/v1.5.1...v1.5.2
 [1.5.1]: https://gitee.com/quant1x/auto-changelog/compare/v1.5.0...v1.5.1
 [1.5.0]: https://gitee.com/quant1x/auto-changelog/compare/v1.4.23...v1.5.0
