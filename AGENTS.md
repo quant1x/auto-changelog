@@ -22,8 +22,18 @@ Go 编写的 changelog 自动生成工具，从 git 历史与 tag 生成 `CHANGE
 ## 提交规范
 
 - **commit 信息必须使用中文描述**，不得用英文或其他语言（用户明确要求）。
+- 主题模板 `type[language]:summary`，正文空一行后以 `- ` 分条，**首条写工单号**（`- 工单：<工单号>`）。
 - PowerShell 下执行中文 `git commit -m "..."` 若遇编码问题，先执行 `chcp 65001`，或改用 `git commit -F <UTF-8 临时文件>`。
 - 未明确要求时不主动提交；用户说"提交"才执行 `git add` + `git commit`。
+
+## 工单与台账
+
+- **每项任务先建单再动手**：先在 Codeberg（`quant1x/auto-changelog`）建 Issue，正文四段（背景 / 需求 /
+  不在本次范围 / 验收），标题模板 `任务[<scope>]:一句话`；完成后把工单号写进提交信息正文。
+- **`docs/issues/<工单号>-<标题>.md` 是本地台账**：本地是源、平台是镜像。正文先写成
+  `docs/issues/draft-<slug>.md`，建单拿到返回值后改名（编号由平台返回，本地不预分配），之后正文直接改
+  文件、新评论按时间追加，再用 `edit --body-file` / `comment` 同步；**不从平台导入**（导出会整份覆盖台账）。
+- 细则见 [CONTRIBUTING.md](CONTRIBUTING.md) §5。
 
 ## 第三方许可证合规
 
